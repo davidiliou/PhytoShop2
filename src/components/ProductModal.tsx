@@ -5,6 +5,7 @@ import { getProduct } from "../data/products";
 import { formatEUR } from "../lib/money";
 import { productPhoto, stockLabel, type Shot } from "../data/photos";
 import { catalogMemberPrice } from "../lib/loyalty";
+import { intrinsicPromos, memberFiche } from "../lib/presentation";
 import { MemberPrice } from "./MemberPrice";
 import { ProductPhoto } from "./art/ProductPhoto";
 import { Stars } from "./Stars";
@@ -41,6 +42,9 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
   if (!variant) return null;
   const memberOn = cart.discountsActive;
   const offer = catalogMemberPrice(product.id, variant.price, memberOn);
+  const fiche = memberFiche(product.id, variant.price, memberOn);
+  const promos = intrinsicPromos(product);
+  const payable = offer.memberCents;
 
   const add = () => {
     cart.add({
@@ -104,6 +108,35 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
               {stockLabel(product.availability)}
             </p>
             <p className="tagline">{product.tagline}</p>
+            {promos.length > 0 && (
+              <div className="promo-stack" data-testid="fiche-intrinsic-promo">
+                {promos.map((promo) => (
+                  <aside key={promo.id} className="promo-panel">
+                    <strong>{promo.badge}</strong>
+                    <p>{promo.text}</p>
+                  </aside>
+                ))}
+              </div>
+            )}
+            {fiche?.mode === "active" && (
+              <aside className="promo-panel is-member" data-testid="fiche-member-promo">
+                <strong>{fiche.badge}</strong>
+                <p>
+                  Prix public <s>{formatEUR(fiche.catalogCents)}</s> · prix membre{" "}
+                  <b>{formatEUR(fiche.memberCents)}</b>
+                </p>
+                <p>{fiche.text}</p>
+              </aside>
+            )}
+            {fiche?.mode === "teaser" && (
+              <aside className="promo-panel is-teaser" data-testid="fiche-member-teaser">
+                <strong>{fiche.badge}</strong>
+                <p>{fiche.text}</p>
+                <button type="button" className="btn btn-orange" data-testid="activate-from-fiche" onClick={() => cart.activateMember()}>
+                  Activer la carte de fidélité
+                </button>
+              </aside>
+            )}
             {product.pitch.map((paragraph) => (
               <p key={paragraph.slice(0, 24)} className="pitch">
                 {paragraph}
@@ -177,7 +210,7 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
             </div>
 
             <button className="btn btn-primary btn-block" type="button" onClick={add}>
-              Ajouter au panier · {formatEUR(variant.price * quantity)}
+              Ajouter au panier · {formatEUR(payable * quantity)}
             </button>
           </div>
         </div>

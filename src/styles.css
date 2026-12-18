@@ -573,6 +573,23 @@ section { scroll-margin-top: 120px; }
 
 .nav-btn { background: none; border: 0; padding: 0; color: var(--muted); font-weight: 700; }
 .nav-btn.is-on { color: #F26522; }
+.promo-stack { display: grid; gap: 8px; margin: 12px 0; }
+.promo-panel {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff7f2;
+  border: 1px solid rgba(242, 101, 34, 0.45);
+  color: #102033;
+}
+.promo-panel strong { color: #F26522; }
+.promo-panel p { margin: 0; line-height: 1.45; }
+.promo-panel.is-member { background: #eef5fb; border-color: rgba(0, 75, 135, 0.35); }
+.promo-panel.is-member strong { color: #004B87; }
+.promo-panel s { color: #6b7c90; }
+.promo-panel b { color: #004B87; }
+.promo-panel .btn { justify-self: start; }
 .member-banner {
   margin: 0 0 16px;
   padding: 12px 16px;

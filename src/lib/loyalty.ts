@@ -44,7 +44,7 @@ export function memberUnitPrice(catalogCents: number, percent: number | undefine
 }
 
 export function memberOfferLabel(percent: number): string {
-  return `-${percent} % Membre`;
+  return `−${percent} % Membre`;
 }
 
 export interface CatalogMemberPrice {

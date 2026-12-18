@@ -48,7 +48,7 @@ describe("carte de fidélité et réductions hebdomadaires", () => {
   it("prépare le badge et les prix barré / membre du catalogue dès l'activation", () => {
     const when = dateInIsoWeek(6);
     const shoes = catalogMemberPrice("tanglune", 17500, true, when);
-    expect(shoes.badge).toBe("-15 % Membre");
+    expect(shoes.badge).toBe("−15 % Membre");
     expect(shoes.catalogCents).toBe(17500);
     expect(shoes.memberCents).toBe(14875);
 
@@ -57,7 +57,7 @@ describe("carte de fidélité et réductions hebdomadaires", () => {
     expect(hidden.memberCents).toBe(17500);
 
     expect(catalogMemberPrice("power-ade", 250, true, when)).toMatchObject({
-      badge: "-20 % Membre",
+      badge: "−20 % Membre",
       memberCents: 200,
     });
     expect(catalogMemberPrice("power-ade", 450, true, when).memberCents).toBe(360);
