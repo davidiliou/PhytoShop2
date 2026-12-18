@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useCart } from "../context/CartContext";
+import { catalogMemberPrice } from "../lib/loyalty";
 import { formatEUR } from "../lib/money";
+import { MemberPrice } from "./MemberPrice";
 import type { Product } from "../types";
 import { stockLabel, type Shot } from "../data/photos";
 import { ProductPhoto } from "./art/ProductPhoto";
@@ -13,6 +15,7 @@ interface Props {
 
 export function ProductCard({ product, onOpen }: Props) {
   const cart = useCart();
+  const memberOn = cart.discountsActive;
   const [variantId, setVariantId] = useState(product.variants[0]?.id ?? "");
   const [size, setSize] = useState(product.sizes?.includes(42) ? 42 : product.sizes?.[0]);
   const [quantity, setQuantity] = useState(1);
@@ -20,6 +23,7 @@ export function ProductCard({ product, onOpen }: Props) {
   const variant = product.variants.find((entry) => entry.id === variantId) ?? product.variants[0];
 
   if (!variant) return null;
+  const offer = catalogMemberPrice(product.id, variant.price, memberOn);
 
   const add = () => {
     cart.add({
@@ -40,6 +44,11 @@ export function ProductCard({ product, onOpen }: Props) {
         <ProductPhoto productId={product.id} alt={`${product.brand} — ${product.name}`} shot={shot} />
         {product.offer && <span className="ribbon">{product.offer.badge}</span>}
         {product.id === "teleflash" && <span className="ribbon ribbon-blue">Lueur bleue</span>}
+        {offer.badge && (
+          <span className="member-corner" data-testid={`member-badge-card-${product.id}`}>
+            {offer.badge}
+          </span>
+        )}
         <div className="shot-toggle" role="group" aria-label="Choisir la photo">
           <button type="button" className={shot === "live" ? "is-on" : ""} onClick={() => setShot("live")}>
             En situation
@@ -68,8 +77,8 @@ export function ProductCard({ product, onOpen }: Props) {
         <p className="summary">{product.summary}</p>
 
         <div className="price-row">
-          <p className="price">{formatEUR(variant.price)}</p>
-          {variant.compareAt && <p className="compare">{formatEUR(variant.compareAt)}</p>}
+          <MemberPrice productId={product.id} cents={variant.price} active={memberOn} prominent />
+          {variant.compareAt && !memberOn && <p className="compare">{formatEUR(variant.compareAt)}</p>}
           {variant.savingsLabel && <p className="save-chip">{variant.savingsLabel}</p>}
         </div>
 
@@ -86,7 +95,12 @@ export function ProductCard({ product, onOpen }: Props) {
                 onClick={() => setVariantId(option.id)}
               >
                 <span>{option.label}</span>
-                <strong>{formatEUR(option.price)}</strong>
+                <strong>
+                  {formatEUR(catalogMemberPrice(product.id, option.price, memberOn).memberCents)}
+                </strong>
+                {catalogMemberPrice(product.id, option.price, memberOn).badge && (
+                  <em className="was">{formatEUR(option.price)}</em>
+                )}
                 {option.savingsLabel && <em>{option.savingsLabel}</em>}
               </button>
             ))}

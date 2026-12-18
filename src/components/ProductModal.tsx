@@ -4,6 +4,8 @@ import { useCart } from "../context/CartContext";
 import { getProduct } from "../data/products";
 import { formatEUR } from "../lib/money";
 import { productPhoto, stockLabel, type Shot } from "../data/photos";
+import { catalogMemberPrice } from "../lib/loyalty";
+import { MemberPrice } from "./MemberPrice";
 import { ProductPhoto } from "./art/ProductPhoto";
 import { Stars } from "./Stars";
 
@@ -37,6 +39,8 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
   if (!product) return null;
   const variant = product.variants.find((entry) => entry.id === variantId) ?? product.variants[0];
   if (!variant) return null;
+  const memberOn = cart.discountsActive;
+  const offer = catalogMemberPrice(product.id, variant.price, memberOn);
 
   const add = () => {
     cart.add({
@@ -72,6 +76,7 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
                 onZoom={() => setZoomed(true)}
               />
               {product.offer && <span className="ribbon">{product.offer.badge}</span>}
+              {offer.badge && <span className="member-corner">{offer.badge}</span>}
             </div>
             <div className="gallery-thumbs" role="group" aria-label="Galerie photo">
               <button type="button" className={shot === "live" ? "is-on" : ""} onClick={() => setShot("live")}>
@@ -113,8 +118,8 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
             </ul>
 
             <div className="price-row">
-              <p className="price">{formatEUR(variant.price)}</p>
-              {variant.compareAt && <p className="compare">{formatEUR(variant.compareAt)}</p>}
+              <MemberPrice productId={product.id} cents={variant.price} active={memberOn} prominent />
+              {variant.compareAt && !offer.badge && <p className="compare">{formatEUR(variant.compareAt)}</p>}
               {variant.savingsLabel && <p className="save-chip">{variant.savingsLabel}</p>}
             </div>
             <p className="variant-detail">{variant.detail}</p>
@@ -131,7 +136,10 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
                     onClick={() => setVariantId(option.id)}
                   >
                     <span>{option.label}</span>
-                    <strong>{formatEUR(option.price)}</strong>
+                    <strong>{formatEUR(catalogMemberPrice(product.id, option.price, memberOn).memberCents)}</strong>
+                    {catalogMemberPrice(product.id, option.price, memberOn).badge && (
+                      <em className="was">{formatEUR(option.price)}</em>
+                    )}
                     {option.savingsLabel && <em>{option.savingsLabel}</em>}
                   </button>
                 ))}

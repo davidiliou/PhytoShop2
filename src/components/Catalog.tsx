@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CATEGORIES, catalogProducts, getBrands } from "../data/products";
 import { filterProducts } from "../lib/catalog";
+import { useCart } from "../context/CartContext";
 import { ProductCard } from "./ProductCard";
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function Catalog({ onOpen }: Props) {
+  const { discountsActive } = useCart();
   const [text, setText] = useState("");
   const [category, setCategory] = useState("tous");
   const [brand, setBrand] = useState("toutes");
@@ -27,6 +29,11 @@ export function Catalog({ onOpen }: Props) {
             Filtrez par univers ou par marque, ouvrez la fiche, choisissez la variante. Les prix affichés sont ceux du
             panier.
           </p>
+          {discountsActive && (
+            <p className="member-banner" data-testid="member-catalog-banner">
+              Carte de fidélité active — vos remises membres de la semaine sont appliquées dans le catalogue et le panier
+            </p>
+          )}
         </div>
 
         <div className="toolbar">

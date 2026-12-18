@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { addItem, sanitizeCart, setQuantity, summarizeCart, type AddInput, type CartSummary } from "../lib/cart";
+import { LOYALTY_ID } from "../lib/loyalty";
 import { loadMember, saveMember } from "../lib/trackingStore";
 import type { CartItem } from "../types";
 
@@ -9,6 +10,7 @@ interface CartContextValue {
   items: CartItem[];
   summary: CartSummary;
   member: boolean;
+  discountsActive: boolean;
   activateMember: () => void;
   add: (input: AddInput) => void;
   setQty: (key: string, quantity: number) => void;
@@ -42,10 +44,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     saveMember(member);
   }, [member]);
 
-  const summary = useMemo(() => summarizeCart(items, { member }), [items, member]);
+  const discountsActive = member || items.some((item) => item.productId === LOYALTY_ID);
+  const summary = useMemo(() => summarizeCart(items, { member: discountsActive }), [items, discountsActive]);
 
   const add = useCallback((input: AddInput) => {
     setItems((current) => addItem(current, input));
+    if (input.productId === LOYALTY_ID) setMember(true);
     setOpen(true);
   }, []);
 
@@ -65,6 +69,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       summary,
       member,
+      discountsActive,
       activateMember,
       add,
       setQty,
@@ -74,7 +79,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       openCart: () => setOpen(true),
       closeCart: () => setOpen(false),
     }),
-    [items, summary, member, activateMember, add, setQty, remove, clear, isOpen],
+    [items, summary, member, discountsActive, activateMember, add, setQty, remove, clear, isOpen],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

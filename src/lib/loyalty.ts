@@ -42,3 +42,33 @@ export function memberUnitPrice(catalogCents: number, percent: number | undefine
   if (!active || !percent) return catalogCents;
   return catalogCents - loyaltyCut(catalogCents, percent);
 }
+
+export function memberOfferLabel(percent: number): string {
+  return `-${percent} % Membre`;
+}
+
+export interface CatalogMemberPrice {
+  percent: number;
+  catalogCents: number;
+  memberCents: number;
+  badge: string | null;
+}
+
+/** Prix affiché dans le catalogue et la fiche : une seule remise, identique au panier. */
+export function catalogMemberPrice(
+  productId: string,
+  catalogCents: number,
+  active: boolean,
+  date: Date = new Date(),
+): CatalogMemberPrice {
+  const offer = active ? offerFor(productId, date) : undefined;
+  if (!offer) {
+    return { percent: 0, catalogCents, memberCents: catalogCents, badge: null };
+  }
+  return {
+    percent: offer.percent,
+    catalogCents,
+    memberCents: memberUnitPrice(catalogCents, offer.percent, true),
+    badge: memberOfferLabel(offer.percent),
+  };
+}

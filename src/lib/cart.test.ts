@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addItem, lineKey, removeItem, sanitizeCart, setQuantity, summarizeCart } from "./cart";
-import { isoWeekNumber, LOYALTY_LABEL, WEEKLY_ROTATION } from "./loyalty";
+import { catalogMemberPrice, isoWeekNumber, LOYALTY_LABEL, WEEKLY_ROTATION } from "./loyalty";
 import { POWER_ADE_NUDGE, powerAdeMessage } from "./promo";
 
 function weekAlignedDate(): Date {
@@ -160,5 +160,25 @@ describe("carte de fidélité dans le panier", () => {
     expect(summary.loyaltyDiscount).toBe(200);
     expect(summary.discount).toBe(200);
     expect(summary.total).toBe(600);
+    const shown = catalogMemberPrice("power-ade", 250, true, when);
+    expect(summary.loyaltyDiscount).toBe((shown.catalogCents - shown.memberCents) * 4);
+  });
+
+  it("n'applique pas la remise deux fois si la carte est déjà active et dans le panier", () => {
+    const memberOnly = summarizeCart(
+      [{ productId: "tanglune", variantId: "classique", size: 42, quantity: 1 }],
+      { member: true, now: when },
+    );
+    const both = summarizeCart(
+      [
+        { productId: "fidelite", variantId: "annuelle", quantity: 1 },
+        { productId: "tanglune", variantId: "classique", size: 42, quantity: 1 },
+      ],
+      { member: true, now: when },
+    );
+    expect(both.loyaltyDiscount).toBe(memberOnly.loyaltyDiscount);
+    expect(both.loyaltyDiscount).toBe(2625);
+    expect(both.total).toBe(memberOnly.total + 2990);
+    expect(catalogMemberPrice("tanglune", 17500, true, when).memberCents).toBe(17500 - both.loyaltyDiscount);
   });
 });
