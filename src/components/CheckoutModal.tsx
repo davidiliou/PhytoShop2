@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useCart } from "../context/CartContext";
 import type { CartSummary } from "../lib/cart";
 import { formatEUR } from "../lib/money";
+import { LOYALTY_LABEL } from "../lib/loyalty";
 import { freeOfferLabel } from "../lib/promo";
 
 interface Receipt {
@@ -15,9 +16,10 @@ interface Receipt {
 
 interface Props {
   onClose: () => void;
+  onPlaced: (receipt: Receipt) => void;
 }
 
-export function CheckoutModal({ onClose }: Props) {
+export function CheckoutModal({ onClose, onPlaced }: Props) {
   const { summary, clear } = useCart();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -45,13 +47,15 @@ export function CheckoutModal({ onClose }: Props) {
       return;
     }
     const id = `DEMO-${Date.now().toString(36).toUpperCase()}`;
-    setReceipt({
+    const placed = {
       id,
       name: name.trim(),
       email: email.trim(),
       city: city.trim(),
       summary,
-    });
+    };
+    setReceipt(placed);
+    onPlaced(placed);
     clear();
     setError("");
   };
@@ -143,6 +147,11 @@ function ReceiptList({ summary, offerLabel }: { summary: CartSummary; offerLabel
         <strong>{formatEUR(summary.total)}</strong>
       </p>
       {summary.discount > 0 && <p className="savings-note">Économie Power Ade : {formatEUR(summary.discount)}</p>}
+      {summary.loyaltyDiscount > 0 && (
+        <p className="savings-note">
+          {LOYALTY_LABEL} : {formatEUR(summary.loyaltyDiscount)}
+        </p>
+      )}
     </div>
   );
 }

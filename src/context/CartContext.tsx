@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { addItem, sanitizeCart, setQuantity, summarizeCart, type AddInput, type CartSummary } from "../lib/cart";
+import { loadMember, saveMember } from "../lib/trackingStore";
 import type { CartItem } from "../types";
 
 const STORAGE_KEY = "phytoshop2.cart.v1";
@@ -7,6 +8,8 @@ const STORAGE_KEY = "phytoshop2.cart.v1";
 interface CartContextValue {
   items: CartItem[];
   summary: CartSummary;
+  member: boolean;
+  activateMember: () => void;
   add: (input: AddInput) => void;
   setQty: (key: string, quantity: number) => void;
   remove: (key: string) => void;
@@ -28,13 +31,18 @@ function readStored(): CartItem[] {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => readStored());
+  const [member, setMember] = useState(() => loadMember());
   const [isOpen, setOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
-  const summary = useMemo(() => summarizeCart(items), [items]);
+  useEffect(() => {
+    saveMember(member);
+  }, [member]);
+
+  const summary = useMemo(() => summarizeCart(items, { member }), [items, member]);
 
   const add = useCallback((input: AddInput) => {
     setItems((current) => addItem(current, input));
@@ -50,11 +58,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clear = useCallback(() => setItems([]), []);
+  const activateMember = useCallback(() => setMember(true), []);
 
   const value = useMemo<CartContextValue>(
     () => ({
       items,
       summary,
+      member,
+      activateMember,
       add,
       setQty,
       remove,
@@ -63,7 +74,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       openCart: () => setOpen(true),
       closeCart: () => setOpen(false),
     }),
-    [items, summary, add, setQty, remove, clear, isOpen],
+    [items, summary, member, activateMember, add, setQty, remove, clear, isOpen],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -45,7 +45,7 @@ export function HeroCanvas() {
           vx: (Math.random() - 0.5) * 0.32,
           vy: (Math.random() - 0.5) * 0.32,
           r: Math.random() * 1.5 + 0.4,
-          hue: Math.random() > 0.45 ? 204 : 262,
+          hue: Math.random() > 0.5 ? 210 : 24,
         });
       }
     };
@@ -60,7 +60,7 @@ export function HeroCanvas() {
           if (particle.y < 0 || particle.y > height) particle.vy *= -1;
         }
         context.beginPath();
-        context.fillStyle = `hsla(${particle.hue}, 92%, 72%, 0.8)`;
+        context.fillStyle = `hsla(${particle.hue}, 90%, 46%, 0.45)`;
         context.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2);
         context.fill();
       }
@@ -70,7 +70,7 @@ export function HeroCanvas() {
           const b = particles[j]!;
           const dist = Math.hypot(a.x - b.x, a.y - b.y);
           if (dist < 130) {
-            context.strokeStyle = `rgba(150, 196, 255, ${(1 - dist / 130) * 0.22})`;
+            context.strokeStyle = `rgba(0, 75, 135, ${(1 - dist / 130) * 0.16})`;
             context.lineWidth = 1;
             context.beginPath();
             context.moveTo(a.x, a.y);

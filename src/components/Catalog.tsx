@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CATEGORIES, getBrands, PRODUCTS } from "../data/products";
+import { CATEGORIES, catalogProducts, getBrands } from "../data/products";
 import { filterProducts } from "../lib/catalog";
 import { ProductCard } from "./ProductCard";
 
@@ -13,7 +13,7 @@ export function Catalog({ onOpen }: Props) {
   const [brand, setBrand] = useState("toutes");
   const brands = useMemo(() => getBrands(), []);
   const visible = useMemo(
-    () => filterProducts(PRODUCTS, { text, category, brand }),
+    () => filterProducts(catalogProducts(), { text, category, brand }),
     [text, category, brand],
   );
 
@@ -22,7 +22,7 @@ export function Catalog({ onOpen }: Props) {
       <div className="wrap">
         <div className="section-head">
           <p className="eyebrow">Catalogue</p>
-          <h2>Quatre pièces, une même exigence.</h2>
+          <h2>Six pièces, une même exigence.</h2>
           <p className="section-lead">
             Filtrez par univers ou par marque, ouvrez la fiche, choisissez la variante. Les prix affichés sont ceux du
             panier.

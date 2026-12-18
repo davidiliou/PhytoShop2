@@ -3,14 +3,17 @@ import { getProduct, PRODUCTS } from "./products";
 import { POWER_ADE_BADGE } from "../lib/promo";
 
 describe("catalogue PhytoShop2", () => {
-  it("expose les quatre produits phares, avec des identifiants uniques", () => {
-    expect(PRODUCTS).toHaveLength(4);
-    expect(new Set(PRODUCTS.map((product) => product.id)).size).toBe(4);
-    expect(PRODUCTS.map((product) => product.brand)).toEqual([
+  it("expose les six produits phares, avec des identifiants uniques", () => {
+    const flagship = PRODUCTS.filter((product) => product.category !== "fidelite");
+    expect(flagship).toHaveLength(6);
+    expect(new Set(flagship.map((product) => product.id)).size).toBe(6);
+    expect(flagship.map((product) => product.brand)).toEqual([
       "TANGLUNE",
       "Power Ade",
       "CustomMade",
       "Téléflash",
+      "Shimadzu",
+      "Pudducc",
     ]);
   });
 
@@ -39,6 +42,8 @@ describe("catalogue PhytoShop2", () => {
     expect(shoes?.name).toBe("Chaussures à roulettes déployables");
     expect(shoes?.variants).toHaveLength(1);
     expect(shoes?.variants[0]?.price).toBe(17500);
+    const blob = JSON.stringify(shoes);
+    expect(blob).toContain("4 roues déployables");
     expect(shoes?.sizes).toEqual([36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]);
     expect(shoes?.specs.some((spec) => spec.value.includes("Bluetooth"))).toBe(true);
     expect(shoes?.specs.some((spec) => /iOS/.test(spec.value) && /Android/.test(spec.value))).toBe(true);
@@ -77,6 +82,28 @@ describe("catalogue PhytoShop2", () => {
     expect((solo?.price ?? 0) * 2 - (pair?.price ?? 0)).toBe(100000);
     expect(pair?.savingsLabel).toBe("Économisez 1 000 €");
     expect(cabin?.pitch.join(" ")).toMatch(/lueur bleue/i);
+  });
+
+  it("ajoute Wash Auto à 60 000 € et le robot IA Food à 4 990 €", () => {
+    const washer = getProduct("wash-auto");
+    const robot = getProduct("ia-food");
+    expect(washer?.brand).toBe("Shimadzu");
+    expect(washer?.name).toBe("Wash Auto");
+    expect(washer?.variants[0]?.price).toBe(6_000_000);
+    expect(washer?.pitch.join(" ")).toMatch(/désinfect/i);
+    expect(washer?.summary).toMatch(/jeter|déchet|réutiliser|pollu/i);
+    expect(robot?.brand).toBe("Pudducc");
+    expect(robot?.name).toContain("IA Food");
+    expect(robot?.variants[0]?.price).toBe(499_000);
+    expect(robot?.specs.some((spec) => /allerg/i.test(spec.value) || /allerg/i.test(spec.label))).toBe(true);
+    expect(robot?.pitch.join(" ")).toMatch(/application/i);
+  });
+
+  it("propose la carte de fidélité à 29,90 € par an, hors vitrine des six produits", () => {
+    const card = getProduct("fidelite");
+    expect(card?.variants[0]?.price).toBe(2990);
+    expect(card?.specs.some((spec) => spec.value.includes("29,90"))).toBe(true);
+    expect(PRODUCTS.filter((product) => product.category !== "fidelite")).toHaveLength(6);
   });
 
   it("réserve l'offre 3+1 à Power Ade", () => {

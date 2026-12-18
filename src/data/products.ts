@@ -2,6 +2,7 @@ import type { Product } from "../types";
 import { POWER_ADE_BADGE } from "../lib/promo";
 
 export const POWER_ADE_ID = "power-ade";
+export const LOYALTY_PRODUCT_ID = "fidelite";
 
 const SIZES = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46];
 
@@ -14,9 +15,9 @@ export const PRODUCTS: Product[] = [
     categoryLabel: "Mobilité",
     tagline: "Marchez. Déployez. Filez.",
     summary:
-      "Une paire urbaine dont les roulettes se rétractent dans la semelle et se déploient depuis l'application mobile.",
+      "Une paire urbaine à 4 roues déployables, rétractables dans la semelle et télécommandées depuis l'application.",
     pitch: [
-      "Les TANGLUNE passent d'une marche stable à une glisse télécommandée sans changer de chaussures. Tant que vous ne les appelez pas, les roulettes restent logées dans la semelle : l'appui reste large, le profil reste net.",
+      "Les TANGLUNE portent 4 roues déployables : deux essieux, bandes caoutchouc et moyeux métal, logés dans des renfoncements sous la semelle. Tant que vous ne les appelez pas, elles restent rentrées et l'appui reste stable.",
       "L'application iOS et Android déploie ou rétracte les roues, bascule entre le mode marche et le mode roulettes, et verrouille la paire. La liaison Bluetooth 5.3 reste sobre. L'autonomie annoncée couvre jusqu'à 18 km, assez pour traverser la ville.",
       "Le déploiement prend environ 1,2 seconde. Le contrôle se fait au pouce : vitesse limitée, arrêt, et retour immédiat en mode marche quand le trottoir redevient plus sage que la chaussée.",
     ],
@@ -33,13 +34,13 @@ export const PRODUCTS: Product[] = [
     ],
     sizes: SIZES,
     highlights: [
-      "Roulettes rétractables et déployables",
+      "4 roues déployables",
       "Télécommande depuis le téléphone",
       "Mode marche et mode roulettes",
       "Application iOS et Android",
     ],
     features: [
-      "Deux roulettes par chaussure, escamotables dans la semelle",
+      "4 roues déployables, escamotables dans des logements sous la semelle",
       "Commande Bluetooth depuis l'application TANGLUNE",
       "Bascule explicite marche / roulettes, avec verrouillage",
       "Semelle stabilisée pour l'appui urbain",
@@ -49,7 +50,8 @@ export const PRODUCTS: Product[] = [
       { label: "Prix", value: "175,00 €" },
       { label: "Connectivité", value: "Bluetooth 5.3" },
       { label: "Autonomie", value: "Jusqu'à 18 km ou 6 h en mode roulettes" },
-      { label: "Modes", value: "Marche (roulettes rentrées) / Roulettes déployées" },
+      { label: "Roues", value: "4 roues déployables, bandes caoutchouc, moyeux et roulements métal" },
+      { label: "Modes", value: "Marche (roues rentrées) / Roulettes déployées" },
       { label: "Application", value: "iOS 16+ et Android 12+" },
       { label: "Commandes appli", value: "Déploiement, rétraction, limite de vitesse, verrouillage" },
       { label: "Déploiement", value: "Environ 1,2 s" },
@@ -232,6 +234,143 @@ export const PRODUCTS: Product[] = [
       { label: "Poids", value: "480 kg par cabine" },
     ],
   },
+  {
+    id: "wash-auto",
+    name: "Wash Auto",
+    brand: "Shimadzu",
+    category: "laboratoire",
+    categoryLabel: "Laboratoire",
+    tagline: "Les pots se lavent. Les déchets reculent.",
+    summary:
+      "Un laveur de laboratoire qui désinfecte les pots d'échantillons pour les réutiliser, au lieu de les jeter.",
+    pitch: [
+      "Wash Auto reprend les pots dans lesquels les échantillons ont été déposés, les lave et les désinfecte sans intervention au bac. Le geste évite de jeter un contenant encore sain, et allège la poubelle du labo.",
+      "Le cycle combine prélavage, détergent dosé, rinçage et désinfection thermique. Chaque pot sort tracé : lot, température atteinte, et validation du cycle. La précision reste celle d'un instrument Shimadzu, pas d'un lave-vaisselle de cantine.",
+      "Moins de plastique à usage unique, moins d'eau gaspillée grâce au circuit fermé, et une cadence pensée pour une journée d'analyses. C'est la pièce éco-responsable de la sélection PhytoShop2.",
+    ],
+    accent: "lab",
+    rating: 4.8,
+    reviewCount: 37,
+    variants: [
+      {
+        id: "laveur",
+        label: "Laveur de pots",
+        price: 6000000,
+        detail: "Enceinte complète, racks pour pots d'échantillons, installation et formation incluses.",
+      },
+    ],
+    highlights: [
+      "Lavage et désinfection automatiques",
+      "Réemploi des pots d'échantillons",
+      "Moins de déchets, moins de pollution",
+      "Cycle tracé, haute précision",
+    ],
+    features: [
+      "Chargement des pots souillés et sortie désinfectée",
+      "Désinfection thermique avec seuil de température contrôlé",
+      "Circuit d'eau fermé pour limiter la consommation",
+      "Rapport de cycle exportable pour le dossier qualité",
+      "Démarche éco-responsable : réutiliser plutôt que jeter",
+    ],
+    specs: [
+      { label: "Prix", value: "60 000,00 €" },
+      { label: "Usage", value: "Pots et flacons d'échantillons de laboratoire" },
+      { label: "Cycle", value: "Prélavage, lavage, rinçage, désinfection" },
+      { label: "Désinfection", value: "Thermique, seuil paramétrable, validation par sonde" },
+      { label: "Capacité", value: "48 pots par cycle, deux racks" },
+      { label: "Durée", value: "Environ 38 minutes en cycle standard" },
+      { label: "Eau", value: "Circuit fermé, jusqu'à 70 % d'eau en moins qu'un lavage ouvert" },
+      { label: "Traçabilité", value: "Lot, température max, horodatage, opérateur" },
+      { label: "Emprise", value: "1,20 × 0,85 m au sol, 1,90 m de haut" },
+      { label: "Alimentation", value: "400 V triphasé, 9 kW" },
+    ],
+  },
+  {
+    id: "ia-food",
+    name: "Robot cuisinier autonome « IA Food »",
+    brand: "Pudducc",
+    category: "restauration",
+    categoryLabel: "Restauration",
+    tagline: "La cafétéria cuisine quand l'appli commande.",
+    summary:
+      "Un robot installé en cafétéria qui prépare seul les plats commandés sur l'application IA Food.",
+    pitch: [
+      "IA Food s'installe dans la cafétéria et tient le poste chaud. Chacun commande sur l'application : le robot lit la file, enchaîne les recettes et sert sans attendre qu'une brigade se libère.",
+      "Les profils enregistrent allergies, régimes et portions. Une commande « sans gluten, peu salé, prêt dans douze minutes » reste une commande, pas un cas particulier crié au-dessus du comptoir. L'appli confirme, le robot exécute.",
+      "La cellule est autonome sur les recettes du jour : saisie, cuisson, dressage, et nettoyage du plan de travail entre deux assiettes. Le personnel garde la main sur les menus et les stocks. La machine garde le rythme.",
+    ],
+    accent: "orange",
+    rating: 4.7,
+    reviewCount: 64,
+    variants: [
+      {
+        id: "cellule",
+        label: "IA Food",
+        price: 499000,
+        detail: "Cellule robotisée, écran de service et accès à l'application IA Food.",
+      },
+    ],
+    highlights: [
+      "Cuisine seul selon les commandes",
+      "Application IA Food iOS et Android",
+      "Allergies et régimes pris en compte",
+      "Préparation rapide, poste autonome",
+    ],
+    features: [
+      "File de commandes lue en direct depuis l'application",
+      "Recettes personnalisées selon le profil du convive",
+      "Filtres d'allergènes bloquants avant le lancement",
+      "Dressage et nettoyage du plan entre deux services",
+      "Tableau de bord des stocks pour l'équipe cafétéria",
+    ],
+    specs: [
+      { label: "Prix", value: "4 990,00 €" },
+      { label: "Marque", value: "Pudducc" },
+      { label: "Application", value: "IA Food, iOS et Android" },
+      { label: "Commandes", value: "File en temps réel, créneaux et retraits" },
+      { label: "Allergies", value: "Profils enregistrés, blocage des recettes incompatibles" },
+      { label: "Cadence", value: "Jusqu'à 40 assiettes par heure sur le menu du jour" },
+      { label: "Cuisson", value: "Induction, four et maintien au chaud intégrés" },
+      { label: "Hygiène", value: "Cycle de rinçage du plan entre deux préparations" },
+      { label: "Emprise", value: "1,40 × 0,90 m, hauteur de service 1,10 m" },
+      { label: "Alimentation", value: "230 V, 3,6 kW" },
+    ],
+  },
+  {
+    id: LOYALTY_PRODUCT_ID,
+    name: "Carte de fidélité PhytoShop2",
+    brand: "PhytoShop2",
+    category: "fidelite",
+    categoryLabel: "Fidélité",
+    tagline: "Les réductions de la semaine, toute l'année.",
+    summary: "Une adhésion annuelle qui débloque les prix membres sur les offres hebdomadaires.",
+    pitch: [
+      "La carte de fidélité ouvre les réductions de la semaine : trois produits tournent, le prix membre s'affiche à côté du prix public.",
+      "Elle s'ajoute au panier comme n'importe quelle pièce, ou s'active depuis l'espace Fidélité. Tant qu'elle est au panier ou déjà activée, la remise se calcule toute seule.",
+      "L'adhésion est annuelle, à 29,90 €. La commande reste une démonstration : aucun prélèvement n'est lancé.",
+    ],
+    accent: "orange",
+    rating: 4.9,
+    reviewCount: 88,
+    variants: [
+      {
+        id: "annuelle",
+        label: "Abonnement 1 an",
+        price: 2990,
+        detail: "29,90 € par an. Les offres de la semaine s'appliquent tant que la carte est active ou dans le panier.",
+      },
+    ],
+    highlights: ["29,90 € par an", "Trois réductions par semaine", "Prix membre dans le panier"],
+    features: ["Adhésion annuelle", "Remise automatique au panier", "Badge membre dans l'en-tête"],
+    specs: [
+      { label: "Prix", value: "29,90 € / an" },
+      { label: "Durée", value: "12 mois" },
+      { label: "Offres", value: "Trois produits en réduction, rotation chaque semaine" },
+      { label: "Application", value: "Automatique si la carte est active ou présente dans le panier" },
+      { label: "Support", value: "Démo PhytoShop2, sans prélèvement réel" },
+      { label: "Cumul", value: "Compatible avec l'offre Power Ade 3+1" },
+    ],
+  },
 ];
 
 export const CATEGORIES = [
@@ -240,12 +379,18 @@ export const CATEGORIES = [
   { id: "boisson", label: "Boissons" },
   { id: "informatique", label: "Informatique" },
   { id: "voyage", label: "Voyage" },
+  { id: "laboratoire", label: "Laboratoire" },
+  { id: "restauration", label: "Restauration" },
 ] as const;
+
+export function catalogProducts(): Product[] {
+  return PRODUCTS.filter((product) => product.id !== LOYALTY_PRODUCT_ID);
+}
 
 export function getProduct(id: string): Product | undefined {
   return PRODUCTS.find((product) => product.id === id);
 }
 
 export function getBrands(): string[] {
-  return [...new Set(PRODUCTS.map((product) => product.brand))];
+  return [...new Set(catalogProducts().map((product) => product.brand))];
 }

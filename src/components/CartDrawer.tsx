@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useCart } from "../context/CartContext";
 import { formatEUR } from "../lib/money";
+import { LOYALTY_LABEL } from "../lib/loyalty";
 import { freeOfferLabel, POWER_ADE_NUDGE } from "../lib/promo";
 import { ProductArt } from "./art/ProductArt";
 
@@ -110,6 +111,10 @@ export function CartDrawer({ onCheckout }: Props) {
           <div>
             <dt>Remise Power Ade</dt>
             <dd data-testid="cart-discount">{summary.discount > 0 ? `−${formatEUR(summary.discount)}` : formatEUR(0)}</dd>
+          </div>
+          <div>
+            <dt>{LOYALTY_LABEL}</dt>
+            <dd data-testid="cart-loyalty">{summary.loyaltyDiscount > 0 ? `−${formatEUR(summary.loyaltyDiscount)}` : formatEUR(0)}</dd>
           </div>
           <div className="grand">
             <dt>Total</dt>

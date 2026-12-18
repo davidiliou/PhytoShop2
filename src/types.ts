@@ -1,6 +1,6 @@
-export type Accent = "amber" | "iris" | "violet" | "blue";
+export type Accent = "amber" | "iris" | "violet" | "blue" | "orange" | "lab";
 
-export type CategoryId = "mobilite" | "boisson" | "informatique" | "voyage";
+export type CategoryId = "mobilite" | "boisson" | "informatique" | "voyage" | "laboratoire" | "restauration" | "fidelite";
 
 export interface ProductVariant {
   id: string;

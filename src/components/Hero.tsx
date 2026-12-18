@@ -7,11 +7,11 @@ export function Hero() {
       <HeroCanvas />
       <div className="wrap hero-inner">
         <div className="hero-copy">
-          <p className="eyebrow">Concept store futuriste</p>
-          <h1>Le futur tient dans quatre produits.</h1>
+          <p className="eyebrow">Labo Phytocontrol · concept store</p>
+          <h1>Six pièces. Un bleu de labo.</h1>
           <p className="lede">
-            PhytoShop2 présente des pièces que l'on n'oublie pas : les roulettes télécommandées TANGLUNE, la boisson
-            qui change de goût, le PC qui anticipe sa propre chaleur, et une cabine baignée de lueur bleue.
+            TANGLUNE et ses 4 roues déployables, Power Ade, le PC CustomMade, la cabine Téléflash, le laveur Shimadzu
+            Wash Auto et le robot Pudducc IA Food.
           </p>
           <div className="hero-cta">
             <a className="btn btn-primary" href="#catalogue">

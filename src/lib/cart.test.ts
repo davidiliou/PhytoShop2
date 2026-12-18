@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { addItem, lineKey, removeItem, sanitizeCart, setQuantity, summarizeCart } from "./cart";
+import { isoWeekNumber, LOYALTY_LABEL, WEEKLY_ROTATION } from "./loyalty";
 import { POWER_ADE_NUDGE, powerAdeMessage } from "./promo";
+
+function weekAlignedDate(): Date {
+  const cursor = new Date(Date.UTC(2026, 0, 1));
+  for (let day = 0; day < 370; day += 1) {
+    const date = new Date(cursor);
+    date.setUTCDate(cursor.getUTCDate() + day);
+    if (isoWeekNumber(date) % WEEKLY_ROTATION.length === 0) return date;
+  }
+  throw new Error("semaine introuvable");
+}
 
 describe("prix des variantes au panier", () => {
   it("facture Power Ade 50 cL et 1 L au prix du format choisi", () => {
@@ -101,6 +112,7 @@ describe("promotion automatique Power Ade dans le panier", () => {
     const key = lineKey(added[0]!);
     expect(setQuantity(added, key, 0)).toEqual([]);
     expect(removeItem(added, key)).toEqual([]);
+    expect(summarizeCart([{ productId: "tanglune", variantId: "classique", size: 42, quantity: 1 }], { now: weekAlignedDate() }).loyaltyDiscount).toBe(0);
     expect(sanitizeCart("non")).toEqual([]);
     expect(
       sanitizeCart([
@@ -109,5 +121,44 @@ describe("promotion automatique Power Ade dans le panier", () => {
         { nope: true },
       ]),
     ).toEqual([{ productId: "power-ade", variantId: "50cl", quantity: 4 }]);
+  });
+});
+
+describe("carte de fidélité dans le panier", () => {
+  const when = weekAlignedDate();
+
+  it("applique la remise hebdomadaire quand la carte est active, même sans être dans le panier", () => {
+    const summary = summarizeCart(
+      [{ productId: "tanglune", variantId: "classique", size: 42, quantity: 1 }],
+      { member: true, now: when },
+    );
+    expect(summary.memberActive).toBe(true);
+    expect(summary.loyaltyDiscount).toBe(2625);
+    expect(summary.total).toBe(17500 - 2625);
+    expect(LOYALTY_LABEL).toContain("Remise Carte de fidélité");
+  });
+
+  it("déclenche la même remise si la carte est seulement dans le panier", () => {
+    const summary = summarizeCart(
+      [
+        { productId: "fidelite", variantId: "annuelle", quantity: 1 },
+        { productId: "tanglune", variantId: "classique", size: 42, quantity: 1 },
+      ],
+      { now: when },
+    );
+    expect(summary.memberActive).toBe(true);
+    expect(summary.loyaltyDiscount).toBe(2625);
+    expect(summary.subtotal).toBe(2990 + 17500);
+    expect(summary.total).toBe(2990 + 17500 - 2625);
+  });
+
+  it("cumule l'offre Power Ade 3+1 avec le prix membre", () => {
+    const summary = summarizeCart([{ productId: "power-ade", variantId: "50cl", quantity: 4 }], {
+      member: true,
+      now: when,
+    });
+    expect(summary.loyaltyDiscount).toBe(200);
+    expect(summary.discount).toBe(200);
+    expect(summary.total).toBe(600);
   });
 });

@@ -1,5 +1,6 @@
 import { getProduct, POWER_ADE_ID } from "../data/products";
 import type { CartItem } from "../types";
+import { LOYALTY_ID, memberUnitPrice, offerFor } from "./loyalty";
 import { computePowerAdeOffer, type PowerAdeOffer, type PowerAdeUnit } from "./promo";
 
 export const MAX_QTY = 48;
@@ -23,8 +24,15 @@ export interface CartSummary {
   itemCount: number;
   subtotal: number;
   discount: number;
+  loyaltyDiscount: number;
+  memberActive: boolean;
   total: number;
   powerAde: PowerAdeOffer;
+}
+
+export interface SummaryOptions {
+  member?: boolean;
+  now?: Date;
 }
 
 export interface AddInput {
@@ -81,8 +89,9 @@ export function removeItem(items: CartItem[], key: string): CartItem[] {
   return items.filter((item) => lineKey(item) !== key);
 }
 
-export function summarizeCart(items: CartItem[]): CartSummary {
+export function summarizeCart(items: CartItem[], options: SummaryOptions = {}): CartSummary {
   const lines: PricedLine[] = [];
+  const now = options.now ?? new Date();
 
   for (const item of items) {
     if (!Number.isFinite(item.quantity) || item.quantity <= 0) continue;
@@ -113,13 +122,25 @@ export function summarizeCart(items: CartItem[]): CartSummary {
     });
   }
 
+  const memberActive = Boolean(options.member) || lines.some((line) => line.productId === LOYALTY_ID);
+  const payable = new Map<string, number>();
+  let loyaltyDiscount = 0;
+
+  for (const line of lines) {
+    const offer = memberActive ? offerFor(line.productId, now) : undefined;
+    const unit = memberUnitPrice(line.unitPrice, offer?.percent, memberActive && line.productId !== LOYALTY_ID);
+    payable.set(line.key, unit);
+    loyaltyDiscount += (line.unitPrice - unit) * line.quantity;
+  }
+
   const units: PowerAdeUnit[] = [];
   for (const line of lines) {
     if (line.productId !== POWER_ADE_ID) continue;
+    const unitPrice = payable.get(line.key) ?? line.unitPrice;
     for (let index = 0; index < line.quantity; index += 1) {
       units.push({
         variantId: line.variantId,
-        unitPrice: line.unitPrice,
+        unitPrice,
         label: line.variantLabel,
       });
     }
@@ -128,13 +149,16 @@ export function summarizeCart(items: CartItem[]): CartSummary {
   const powerAde = computePowerAdeOffer(units);
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   const discount = Math.min(subtotal, powerAde.discount);
+  const loyalty = Math.min(Math.max(0, subtotal - discount), loyaltyDiscount);
 
   return {
     lines,
     itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
     subtotal,
     discount,
-    total: subtotal - discount,
+    loyaltyDiscount: loyalty,
+    memberActive,
+    total: Math.max(0, subtotal - discount - loyalty),
     powerAde,
   };
 }
