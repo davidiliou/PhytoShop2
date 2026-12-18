@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PRODUCT_LIVE_PHOTOS, PRODUCT_PHOTOS } from "./photos";
 import { getProduct, PRODUCTS } from "./products";
 import { POWER_ADE_BADGE } from "../lib/promo";
 
@@ -44,6 +45,19 @@ describe("catalogue PhytoShop2", () => {
     expect(shoes?.variants[0]?.price).toBe(17500);
     const blob = JSON.stringify(shoes);
     expect(blob).toContain("4 roues déployables");
+    expect(shoes?.sku).toBe("PHY-TGL-04");
+    expect(getProduct("wash-auto")?.sku).toBe("PHY-SHM-WA01");
+    expect(Object.keys(PRODUCT_PHOTOS)).toEqual([
+      "tanglune",
+      "power-ade",
+      "custommade",
+      "teleflash",
+      "wash-auto",
+      "ia-food",
+    ]);
+    expect(Object.keys(PRODUCT_LIVE_PHOTOS)).toEqual(Object.keys(PRODUCT_PHOTOS));
+    expect(PRODUCT_LIVE_PHOTOS.tanglune).toBe("/images/tanglune-live.jpg");
+    expect(PRODUCT_LIVE_PHOTOS["ia-food"]).toBe("/images/ia-food-live.jpg");
     expect(shoes?.sizes).toEqual([36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]);
     expect(shoes?.specs.some((spec) => spec.value.includes("Bluetooth"))).toBe(true);
     expect(shoes?.specs.some((spec) => /iOS/.test(spec.value) && /Android/.test(spec.value))).toBe(true);

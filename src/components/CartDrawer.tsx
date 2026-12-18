@@ -4,7 +4,7 @@ import { useCart } from "../context/CartContext";
 import { formatEUR } from "../lib/money";
 import { LOYALTY_LABEL } from "../lib/loyalty";
 import { freeOfferLabel, POWER_ADE_NUDGE } from "../lib/promo";
-import { ProductArt } from "./art/ProductArt";
+import { ProductPhoto } from "./art/ProductPhoto";
 
 interface Props {
   onCheckout: () => void;
@@ -55,7 +55,7 @@ export function CartDrawer({ onCheckout }: Props) {
             {summary.lines.map((line) => (
               <li key={line.key} className="cart-line">
                 <div className={`thumb accent-${line.accent}`}>
-                  <ProductArt productId={line.productId} />
+                  <ProductPhoto productId={line.productId} alt="" />
                 </div>
                 <div>
                   <p className="brand">{line.brand}</p>

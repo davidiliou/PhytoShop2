@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useCart } from "../context/CartContext";
 import { formatEUR } from "../lib/money";
 import type { Product } from "../types";
-import { ProductArt } from "./art/ProductArt";
+import { stockLabel, type Shot } from "../data/photos";
+import { ProductPhoto } from "./art/ProductPhoto";
 import { Stars } from "./Stars";
 
 interface Props {
@@ -15,6 +16,7 @@ export function ProductCard({ product, onOpen }: Props) {
   const [variantId, setVariantId] = useState(product.variants[0]?.id ?? "");
   const [size, setSize] = useState(product.sizes?.includes(42) ? 42 : product.sizes?.[0]);
   const [quantity, setQuantity] = useState(1);
+  const [shot, setShot] = useState<Shot>("live");
   const variant = product.variants.find((entry) => entry.id === variantId) ?? product.variants[0];
 
   if (!variant) return null;
@@ -34,10 +36,18 @@ export function ProductCard({ product, onOpen }: Props) {
       data-accent={product.accent}
       data-testid={`product-card-${product.id}`}
     >
-      <div className={`art-stage accent-${product.accent}`}>
-        <ProductArt productId={product.id} />
+      <div className={`art-stage photo-frame accent-${product.accent}`} data-shot={shot}>
+        <ProductPhoto productId={product.id} alt={`${product.brand} — ${product.name}`} shot={shot} />
         {product.offer && <span className="ribbon">{product.offer.badge}</span>}
         {product.id === "teleflash" && <span className="ribbon ribbon-blue">Lueur bleue</span>}
+        <div className="shot-toggle" role="group" aria-label="Choisir la photo">
+          <button type="button" className={shot === "live" ? "is-on" : ""} onClick={() => setShot("live")}>
+            En situation
+          </button>
+          <button type="button" className={shot === "studio" ? "is-on" : ""} onClick={() => setShot("studio")}>
+            Studio
+          </button>
+        </div>
       </div>
 
       <div className="card-body">
@@ -52,6 +62,8 @@ export function ProductCard({ product, onOpen }: Props) {
           </p>
         </div>
         <h3>{product.name}</h3>
+        <p className="sku-line">Réf. {product.sku}</p>
+        <p className={`stock-line${product.availability === "commande" ? " is-order" : ""}`}>{stockLabel(product.availability)}</p>
         <p className="tagline">{product.tagline}</p>
         <p className="summary">{product.summary}</p>
 

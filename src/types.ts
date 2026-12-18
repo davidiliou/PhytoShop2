@@ -28,6 +28,8 @@ export interface Product {
   accent: Accent;
   rating: number;
   reviewCount: number;
+  sku: string;
+  availability: "stock" | "commande";
   variants: ProductVariant[];
   sizes?: number[];
   highlights: string[];

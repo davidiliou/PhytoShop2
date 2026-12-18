@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { useCart } from "../context/CartContext";
 import { getProduct } from "../data/products";
 import { formatEUR } from "../lib/money";
-import { ProductArt } from "./art/ProductArt";
+import { productPhoto, stockLabel, type Shot } from "../data/photos";
+import { ProductPhoto } from "./art/ProductPhoto";
 import { Stars } from "./Stars";
 
 interface Props {
@@ -19,14 +20,19 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
   const [variantId, setVariantId] = useState(initialVariant);
   const [size, setSize] = useState(initialSize ?? product?.sizes?.[0]);
   const [quantity, setQuantity] = useState(1);
+  const [zoomed, setZoomed] = useState(false);
+  const [shot, setShot] = useState<Shot>("live");
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        if (zoomed) setZoomed(false);
+        else onClose();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, zoomed]);
 
   if (!product) return null;
   const variant = product.variants.find((entry) => entry.id === variantId) ?? product.variants[0];
@@ -56,9 +62,27 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
         </button>
         <p className="eyebrow">Fiche produit</p>
         <div className="fiche-grid">
-          <div className={`art-stage art-stage-lg accent-${product.accent}`}>
-            <ProductArt productId={product.id} />
-            {product.offer && <span className="ribbon">{product.offer.badge}</span>}
+          <div className="fiche-visual">
+            <div className={`art-stage art-stage-lg photo-frame accent-${product.accent}`} data-shot={shot}>
+              <ProductPhoto
+                productId={product.id}
+                alt={`${product.brand} — ${product.name}`}
+                shot={shot}
+                zoomable
+                onZoom={() => setZoomed(true)}
+              />
+              {product.offer && <span className="ribbon">{product.offer.badge}</span>}
+            </div>
+            <div className="gallery-thumbs" role="group" aria-label="Galerie photo">
+              <button type="button" className={shot === "live" ? "is-on" : ""} onClick={() => setShot("live")}>
+                <img src={productPhoto(product.id, "live")} alt="" />
+                En situation réelle
+              </button>
+              <button type="button" className={shot === "studio" ? "is-on" : ""} onClick={() => setShot("studio")}>
+                <img src={productPhoto(product.id, "studio")} alt="" />
+                Photo studio
+              </button>
+            </div>
           </div>
           <div>
             <p className="brand">{product.brand}</p>
@@ -69,6 +93,10 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
                 {product.rating.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sur 5 ·{" "}
                 {product.reviewCount} avis
               </span>
+            </p>
+            <p className="sku-line">Réf. {product.sku}</p>
+            <p className={`stock-line${product.availability === "commande" ? " is-order" : ""}`}>
+              {stockLabel(product.availability)}
             </p>
             <p className="tagline">{product.tagline}</p>
             {product.pitch.map((paragraph) => (
@@ -157,8 +185,28 @@ export function ProductModal({ productId, initialVariant, initialSize, onClose }
             ))}
           </tbody>
         </table>
+      {zoomed && productPhotoZoom(product)}
       </div>
     </div>,
     document.body,
   );
+
+  function productPhotoZoom(current: NonNullable<typeof product>) {
+    const src = productPhoto(current.id, shot);
+    if (!src) return null;
+    return (
+      <div
+        className="lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Photo agrandie"
+        onClick={(event) => {
+          event.stopPropagation();
+          setZoomed(false);
+        }}
+      >
+        <img src={src} alt={`${current.brand} — ${current.name}`} />
+      </div>
+    );
+  }
 }

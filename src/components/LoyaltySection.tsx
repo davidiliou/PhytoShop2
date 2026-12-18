@@ -42,10 +42,20 @@ export function LoyaltySection({ member, onActivate }: Props) {
               </button>
             </div>
           </div>
-          <div className="loyalty-card" aria-hidden="true">
-            <p>PHYTOSHOP2</p>
-            <strong>Membre labo</strong>
-            <span>29,90 € / an</span>
+          <div className="member-plastic" aria-hidden="true">
+            <div className="member-plastic-shine" />
+            <div className="member-plastic-top">
+              <span>PHYTOSHOP2</span>
+              <span>LABO</span>
+            </div>
+            <div className="member-chip" />
+            <p className="member-name">Carte membre</p>
+            <p className="member-number">PHY-MEM-2026-8419</p>
+            <div className="member-plastic-bottom">
+              <span>Exp. 12 / 2027</span>
+              <span>29,90 € / an</span>
+            </div>
+            <div className="member-barcode" />
           </div>
         </div>
         <div className="section-head week-head">

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { productPhoto } from "../data/photos";
 import {
   advanceTracking,
   currentStep,
@@ -52,8 +53,14 @@ export function TrackingView({ orders, onChange }: Props) {
             {visible.map((order) => {
               const step = currentStep(order);
               const eta = estimatedDelivery(order);
+              const progress = Math.round((order.stepIndex / (TRACKING_STEPS.length - 1)) * 100);
+              const lot = order.trackingNumber.replace("PHY-2026-", "LOT-NIM-");
               return (
-                <article key={order.trackingNumber} className="track-card" data-testid={`order-${order.trackingNumber}`}>
+                <article key={order.trackingNumber} className="track-card slip" data-testid={`order-${order.trackingNumber}`}>
+                  <div className="slip-top">
+                    <span className="carrier">Phytocontrol Logistique</span>
+                    <span>Départ labo · Nîmes</span>
+                  </div>
                   <header className="track-head">
                     <div>
                       <p className="brand">Suivi</p>
@@ -65,13 +72,26 @@ export function TrackingView({ orders, onChange }: Props) {
                     <span className={`status-badge${step.id === "livre" ? " is-done" : ""}`}>{step.label}</span>
                   </header>
                   <ul className="track-items">
-                    {order.items.map((item) => (
-                      <li key={`${item.productId}-${item.variantLabel}-${item.size ?? ""}`}>
-                        {item.brand} · {item.name}
-                        {item.size ? ` · ${item.size}` : ""} · {item.variantLabel} × {item.quantity}
-                      </li>
-                    ))}
+                    {order.items.map((item) => {
+                      const photo = productPhoto(item.productId, "live");
+                      return (
+                        <li key={`${item.productId}-${item.variantLabel}-${item.size ?? ""}`}>
+                          {photo && <img src={photo} alt="" />}
+                          <span>
+                            {item.brand} · {item.name}
+                            {item.size ? ` · ${item.size}` : ""} · {item.variantLabel} × {item.quantity}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
+                  <div className="slip-meta">
+                    <p>Lot {lot}</p>
+                    <div className="slip-barcode" aria-hidden="true" />
+                  </div>
+                  <div className="progress" aria-hidden="true">
+                    <span style={{ width: `${progress}%` }} />
+                  </div>
                   <dl className="track-where">
                     <div>
                       <dt>Où</dt>

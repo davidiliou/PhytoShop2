@@ -32,6 +32,7 @@ export function Testimonials() {
         <div className="quote-grid">
           {QUOTES.map((item) => (
             <figure key={item.name} className="quote">
+              <p className="verified">Achat vérifié</p>
               <blockquote>« {item.quote} »</blockquote>
               <figcaption>
                 <strong>{item.name}</strong>
