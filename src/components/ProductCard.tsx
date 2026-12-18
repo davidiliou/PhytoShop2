@@ -1,0 +1,136 @@
+import { useState } from "react";
+import { useCart } from "../context/CartContext";
+import { formatEUR } from "../lib/money";
+import type { Product } from "../types";
+import { ProductArt } from "./art/ProductArt";
+import { Stars } from "./Stars";
+
+interface Props {
+  product: Product;
+  onOpen: (productId: string, variantId: string, size?: number) => void;
+}
+
+export function ProductCard({ product, onOpen }: Props) {
+  const cart = useCart();
+  const [variantId, setVariantId] = useState(product.variants[0]?.id ?? "");
+  const [size, setSize] = useState(product.sizes?.includes(42) ? 42 : product.sizes?.[0]);
+  const [quantity, setQuantity] = useState(1);
+  const variant = product.variants.find((entry) => entry.id === variantId) ?? product.variants[0];
+
+  if (!variant) return null;
+
+  const add = () => {
+    cart.add({
+      productId: product.id,
+      variantId: variant.id,
+      size: product.sizes ? size : undefined,
+      quantity,
+    });
+  };
+
+  return (
+    <article
+      className={`product-card${product.id === "teleflash" ? " is-feature" : ""}`}
+      data-accent={product.accent}
+      data-testid={`product-card-${product.id}`}
+    >
+      <div className={`art-stage accent-${product.accent}`}>
+        <ProductArt productId={product.id} />
+        {product.offer && <span className="ribbon">{product.offer.badge}</span>}
+        {product.id === "teleflash" && <span className="ribbon ribbon-blue">Lueur bleue</span>}
+      </div>
+
+      <div className="card-body">
+        <div className="card-top">
+          <p className="brand">{product.brand}</p>
+          <p className="rating-line">
+            <Stars value={product.rating} />
+            <span>
+              {product.rating.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ·{" "}
+              {product.reviewCount} avis
+            </span>
+          </p>
+        </div>
+        <h3>{product.name}</h3>
+        <p className="tagline">{product.tagline}</p>
+        <p className="summary">{product.summary}</p>
+
+        <div className="price-row">
+          <p className="price">{formatEUR(variant.price)}</p>
+          {variant.compareAt && <p className="compare">{formatEUR(variant.compareAt)}</p>}
+          {variant.savingsLabel && <p className="save-chip">{variant.savingsLabel}</p>}
+        </div>
+
+        {product.variants.length > 1 && (
+          <div className="variant-list" role="radiogroup" aria-label={`Options ${product.brand}`}>
+            {product.variants.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={option.id === variant.id}
+                className={`variant-btn${option.id === variant.id ? " is-selected" : ""}`}
+                data-testid={`variant-${product.id}-${option.id}`}
+                onClick={() => setVariantId(option.id)}
+              >
+                <span>{option.label}</span>
+                <strong>{formatEUR(option.price)}</strong>
+                {option.savingsLabel && <em>{option.savingsLabel}</em>}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {product.sizes && (
+          <label className="size-field">
+            Pointure
+            <select
+              value={size}
+              data-testid={`size-${product.id}`}
+              onChange={(event) => setSize(Number(event.target.value))}
+            >
+              {product.sizes.map((pointure) => (
+                <option key={pointure} value={pointure}>
+                  {pointure}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        <ul className="highlights">
+          {product.highlights.slice(0, 3).map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+
+        <div className="qty-row">
+          <span>Quantité</span>
+          <div className="qty">
+            <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))} aria-label="Diminuer la quantité">
+              −
+            </button>
+            <output>{quantity}</output>
+            <button type="button" onClick={() => setQuantity((value) => Math.min(12, value + 1))} aria-label="Augmenter la quantité">
+              +
+            </button>
+          </div>
+        </div>
+
+        <div className="card-actions">
+          <button className="btn btn-primary" type="button" onClick={add} data-testid={`add-${product.id}`}>
+            Ajouter au panier
+          </button>
+          <button
+            className="btn btn-ghost"
+            type="button"
+            data-testid={`open-${product.id}`}
+            onClick={() => onOpen(product.id, variant.id, product.sizes ? size : undefined)}
+          >
+            Fiche produit
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
